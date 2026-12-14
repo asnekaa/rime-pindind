@@ -295,6 +295,8 @@ speller:
     - erase/^m[dfjkv]?$/    
     - erase/^hm[dfjkv]?$/    
 
+    - derive/^([bpf])ei([dfjkv]?)$/$1e$2/
+
     - derive/^an([dfjkv]?)$/w$1/
     - derive/^([bpmf])g([dfjkv]?)$/$1ug$2/
     - derive/^([dtnlgkhjqxzcsr]|zh|ch|sh)g([dfjkv]?)$/$1n$2/

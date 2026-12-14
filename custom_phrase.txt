@@ -185,6 +185,7 @@
 这张	zhzhv
 这种	zhzh
 只	zj
+只用	zjy
 只能	zjn
 只会	zjh
 只在	zjz
@@ -246,6 +247,7 @@
 会	h
 会有	hiu
 会吧	hb
+会不会	hbh
 会是	hs
 
 加	ja
