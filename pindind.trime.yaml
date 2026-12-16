@@ -6,7 +6,7 @@
 # encoding: utf-8
 
 config_version: "3.0"
-name: Pinin
+name: Pindind
 author: ASneka
 
 size:
@@ -144,7 +144,7 @@ fallback_colors:
 #  text_back_color: back_color #编码区背景，即悬浮窗背景
 #  long_text_back_color: key_back_color #长文本按键的背景(剪贴板）
 
-pinin_light:
+pindind_light:
   pl_t: &pl_t 0x5F6368
   pl_ht: &pl_ht 0x1F1F1F
   pl_s: &pl_s 0x444746
@@ -165,7 +165,7 @@ pinin_light:
   pl_enter_b: &pl_enter_b 0x0B57D0
   pl_henter_b: &pl_henter_b 0x0842A0
 
-pinin_dark:
+pindind_dark:
   pd_t: &pd_t 0x9AA0A6
   pd_ht: &pd_ht 0xE3E3E3
   pd_s: &pd_s 0xC4C7C5
@@ -189,9 +189,9 @@ pinin_dark:
 #配色方案
 preset_color_schemes:
   default:
-    name: Pinin_light
+    name: Pindind_light
     author: ASneka
-    dark_scheme: pinin_dark
+    dark_scheme: pindind_dark
 
     # 编码区
     text_back_color: *pl_back
@@ -254,8 +254,8 @@ preset_color_schemes:
     hb_enter: *pl_henter_b
     hf_enter: *pl_enter
 
-  pinin_dark:
-    name: "Pinin_dark"
+  pindind_dark:
+    name: "Pindind_dark"
     author: ASneka
 
     # 编码区
@@ -1500,7 +1500,7 @@ number_keyboard:
 # 键盘布局
 preset_keyboards:
   default:
-    name: Pinin
+    name: Pindind
     author: ASneka
     ascii_mode: 0
     height: 1
@@ -1799,7 +1799,7 @@ preset_keyboards:
         }
 
   number:
-    name: Pinin_number
+    name: Pindind_number
     author: ASneka
     ascii_mode: 1
     height: 1

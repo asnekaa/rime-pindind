@@ -1,5 +1,5 @@
-local display = require("pinin/romaji_display")
-local convert = require("pinin/romaji_convert")
+local display = require("pindind/romaji_display")
+local convert = require("pindind/romaji_convert")
 
 local MARK = "､"
 

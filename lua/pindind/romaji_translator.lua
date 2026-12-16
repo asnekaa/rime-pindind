@@ -1,5 +1,5 @@
-local convert = require("pinin/romaji_convert")
-local long_vowel = require("pinin/long_vowel")
+local convert = require("pindind/romaji_convert")
+local long_vowel = require("pindind/long_vowel")
 
 local M = {}
 

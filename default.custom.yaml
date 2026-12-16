@@ -1,7 +1,7 @@
 patch:
   # 方案列表
   schema_list:
-    - schema: pinin
+    - schema: pindind
 
   menu/page_size: 7 # 候选词个数
 

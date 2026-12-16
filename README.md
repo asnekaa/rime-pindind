@@ -1,7 +1,7 @@
-# rime-pinin
+# rime-pindind
 
 ## 克隆
 
 ```powershell
-git clone git@github.com:asnekaa/rime-pinin.git
+git clone git@github.com:asnekaa/rime-pindind.git
 ```

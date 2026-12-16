@@ -1,4 +1,4 @@
-local split = require("pinin/romaji_split")
+local split = require("pindind/romaji_split")
 
 local M = {}
 

@@ -4,7 +4,7 @@
 -- version: 0.2.1
 -- author: kuroame
 local kagiroi = require("kagiroi/kagiroi")
-local romaji_translator = require("pinin/romaji_translator")
+local romaji_translator = require("pindind/romaji_translator")
 
 local Top = {}
 local viterbi = require("kagiroi/kagiroi_viterbi")

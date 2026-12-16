@@ -1,6 +1,6 @@
 # Rime table
 # coding: utf-8
-#@/db_name	pinin.txt
+#@/db_name	pindind.txt
 #@/db_type	tabledb
 #
 # 自定义短语

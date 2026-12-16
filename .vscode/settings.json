@@ -8,7 +8,7 @@
     "editor.tabSize": 8
   },
   "files.associations": {
-    "**/custom_phrase/pinin.txt": "tsv",
+    "**/custom_phrase/pindind.txt": "tsv",
     "*.txt": "plaintext"
   }
 }

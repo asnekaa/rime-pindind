@@ -1,4 +1,4 @@
-pinin_light:
+pindind_light:
   pl_mark: &pl_mark 0x426FB5
   pl_label: &pl_label 0x77766F
   pl_text: &pl_text 0x292B27
@@ -7,7 +7,7 @@ pinin_light:
   pl_hlabel: &pl_hlabel 0xFFFFFF
   pl_htext: &pl_htext 0xFFFFFF
 
-pinin_dark:
+pindind_dark:
   pd_mark: &pd_mark 0x2B3A55
   pd_label: &pd_label 0x9BA1A6
   pd_text: &pd_text 0xE3E5E8
@@ -19,8 +19,8 @@ pinin_dark:
 patch:
   # [style]
   # 字体；候选项、候选窗口的行为、布局及样式
-  style/color_scheme: pinin_light # 默认配色方案
-  style/color_scheme_dark: pinin_dark # 深色模式
+  style/color_scheme: pindind_light # 默认配色方案
+  style/color_scheme_dark: pindind_dark # 深色模式
 
   # 全局字体
   style/font_face: "LXGW WenKai, Segoe UI Emoji:23:23, Segoe UI Emoji:2a:2a, Segoe UI Emoji:30:39, Segoe UI Emoji:fe0f:fe0f, Segoe UI Emoji:20e3:20e3, Segoe UI, Microsoft YaHei, DengXian, Segoe UI Emoji, Noto Color Emoji, Segoe UI Symbol"
@@ -28,8 +28,8 @@ patch:
 
   # [preset_color_schemes]
   # 配色设定
-  preset_color_schemes/pinin_light:
-    name: "Pinin_light"
+  preset_color_schemes/pindind_light:
+    name: "Pindind_light"
     author: ASneka
     color_format: rgba
     text_color: *pl_text
@@ -46,8 +46,8 @@ patch:
     hilited_comment_text_color: *pl_htext
     hilited_candidate_back_color: *pl_mark
 
-  preset_color_schemes/pinin_dark:
-    name: "Pinin_dark"
+  preset_color_schemes/pindind_dark:
+    name: "Pindind_dark"
     author: ASneka
     color_format: rgba
     text_color: *pd_text

@@ -4,14 +4,14 @@
 
 # 方案说明
 schema:
-  schema_id: pinin
-  name: Pinin
+  schema_id: pindind
+  name: Pindind
   version: "1"
   author:
     - ASneka
   description: |
-    ASneka 的 Pinin
-    https://github.com/asnekaa/rime-pinin.git
+    ASneka 的 Pindind
+    https://github.com/asnekaa/rime-pindind.git
   dependencies:
     - melt_eng        # 英文输入，作为次翻译器挂载到拼音方案
     - kagiroi
@@ -44,7 +44,7 @@ engine:
     - lua_processor@*select_character  # 以词定字
     - ascii_composer
     - recognizer
-    - lua_processor@*pinin.kana_commit  # Ctrl+U/I 直接上屏假名
+    - lua_processor@*pindind.kana_commit  # Ctrl+U/I 直接上屏假名
     - key_binder
     - speller
     - punctuator
@@ -73,10 +73,10 @@ engine:
     - lua_translator@*number_translator  # 数字、金额大写
     - lua_translator@*calc_translator    # 计算器
     - lua_translator@*force_gc           # 暴力 GC
-    - lua_translator@*pinin.numeric_candidate  # 纯数字原样候选
+    - lua_translator@*pindind.numeric_candidate  # 纯数字原样候选
   filters:
-    - lua_filter@*pinin.custom_phrase_marker
-    - lua_filter@*pinin.japanese_candidate_marker
+    - lua_filter@*pindind.custom_phrase_marker
+    - lua_filter@*pindind.japanese_candidate_marker
     - lua_filter@*corrector                         # 错音错字提示
     - reverse_lookup_filter@radical_reverse_lookup  # 部件拆字滤镜
     - lua_filter@*autocap_filter                    # 英文自动大写
@@ -168,7 +168,7 @@ pin_cand_filter:
 
 # 主翻译器，拼音
 translator:
-  dictionary: pinin         # 挂载词库 pinin.dict.yaml
+  dictionary: pindind       # 挂载词库 pindind.dict.yaml
   enable_word_completion: true # 大于 4 音节的词条自动补全，librime > 1.11.2
   # max_sentences: 1           # 造句数量，偏好长句输入可设置大于 1，librime ≥ 1.17.0
   spelling_hints: 8            # corrector.lua ：为了让错音错字提示的 Lua 同时适配全拼双拼，将拼音显示在 comment 中

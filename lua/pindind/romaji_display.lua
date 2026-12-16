@@ -1,4 +1,4 @@
-local convert = require("pinin/romaji_convert")
+local convert = require("pindind/romaji_convert")
 
 local M = {}
 
