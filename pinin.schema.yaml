@@ -363,7 +363,7 @@ speller:
 
     - derive/^([bpmf])g([dfjk]?)$/$1ug$2/
     - derive/^([dtnlgkhjqxzcsr]|zh|ch|sh)g([dfjk]?)$/$1n$2/
-    - derive/^(.*)ig([dfjk]?)$/in$1/
+    - derive/^(.*)ig([dfjk]?)$/$1in$2/
 
     - abbrev/^([a-z]).+?([dfjk]?)$/$1$2/
     - abbrev/^([zcs]h).+?([dfjk]?)$/$1$2/
