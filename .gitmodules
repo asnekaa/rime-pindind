@@ -1,9 +1,0 @@
-[submodule "rime-ice"]
-	path = rime-ice
-	url = https://github.com/iDvel/rime-ice.git
-[submodule "rime-kagiroi"]
-	path = rime-kagiroi
-	url = https://github.com/rimeinn/rime-kagiroi.git
-[submodule "rime-wanxiang-data"]
-	path = rime-wanxiang-data
-	url = https://github.com/amzxyz/rime-wanxiang-data.git
