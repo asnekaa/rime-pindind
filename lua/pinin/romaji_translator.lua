@@ -28,6 +28,7 @@ function M.init(env)
 
     if env.romaji_input then
         convert.init(env)
+        env.kana_prefix_length = convert.kana_prefix_length
     end
 end
 
@@ -35,6 +36,8 @@ function M.run(input, seg, env, henkan, henkan_long)
     if not env.romaji_input then
         return false
     end
+
+    env.romaji_source = input
 
     local kana = convert.to_hiragana(env, input)
 

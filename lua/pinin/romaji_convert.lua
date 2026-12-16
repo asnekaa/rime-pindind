@@ -106,6 +106,29 @@ function M.tokens(env, text)
     return tokens
 end
 
+-- 返回 text 中对应 kana 前缀的字节长度；kana 不是 text 的前缀时返回 nil
+function M.kana_prefix_length(env, text, kana_prefix)
+    if not kana_prefix or kana_prefix == "" then
+        return 0
+    end
+
+    local tokens = M.tokens(env, text)
+    local acc = {}
+    local length = 0
+
+    for _, token in ipairs(tokens) do
+        length = length + #token.text
+        if token.kana then
+            acc[#acc + 1] = token.kana
+            if table.concat(acc) == kana_prefix then
+                return length
+            end
+        end
+    end
+
+    return nil
+end
+
 function M.to_hiragana(env, text)
     local tokens = M.tokens(env, text)
     local out = {}

@@ -17,7 +17,10 @@ local function lex2cand(seg, lex, env, comment)
     local _end = seg.start + #dest_hiragana_str
 
     if env.romaji_input then
-        _end = seg._end
+        local length = env.kana_prefix_length
+            and env.romaji_source
+            and env.kana_prefix_length(env, env.romaji_source, dest_hiragana_str)
+        _end = length and (seg.start + length) or seg._end
     end
 
     local new_entry = DictEntry()
