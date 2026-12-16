@@ -1510,7 +1510,6 @@ preset_keyboards:
           click: q,
           long_click: Q,
           swipe_up: "1",
-          swipe_down: "1",
           label_symbol: "1",
           width: *k1w,
         }
@@ -1518,7 +1517,6 @@ preset_keyboards:
           click: w,
           long_click: W,
           swipe_up: "2",
-          swipe_down: "2",
           label_symbol: "2",
           width: *k1w,
         }
@@ -1526,7 +1524,6 @@ preset_keyboards:
           click: e,
           long_click: E,
           swipe_up: "3",
-          swipe_down: "3",
           label_symbol: "3",
           width: *k1w,
         }
@@ -1534,7 +1531,6 @@ preset_keyboards:
           click: r,
           long_click: R,
           swipe_up: "4",
-          swipe_down: "4",
           label_symbol: "4",
           width: *k1w,
         }
@@ -1542,7 +1538,6 @@ preset_keyboards:
           click: t,
           long_click: T,
           swipe_up: "5",
-          swipe_down: "5",
           label_symbol: "5",
           width: *k1w,
         }
@@ -1550,7 +1545,6 @@ preset_keyboards:
           click: y,
           long_click: Y,
           swipe_up: "6",
-          swipe_down: "6",
           label_symbol: "6",
           width: *k1w,
         }
@@ -1558,7 +1552,6 @@ preset_keyboards:
           click: u,
           long_click: U,
           swipe_up: "7",
-          swipe_down: "7",
           label_symbol: "7",
           width: *k1w,
         }
@@ -1566,7 +1559,6 @@ preset_keyboards:
           click: i,
           long_click: I,
           swipe_up: "8",
-          swipe_down: "8",
           label_symbol: "8",
           width: *k1w,
         }
@@ -1574,7 +1566,6 @@ preset_keyboards:
           click: o,
           long_click: O,
           swipe_up: "9",
-          swipe_down: "9",
           label_symbol: "9",
           width: *k1w,
         }
@@ -1582,7 +1573,6 @@ preset_keyboards:
           click: p,
           long_click: P,
           swipe_up: "0",
-          swipe_down: "0",
           label_symbol: "0",
           width: *k1w,
         }
