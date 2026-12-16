@@ -326,6 +326,8 @@ speller:
     - xform/^(.*)ǹ(.*)$/$1n$2④/
     - xlit/①②③④/dfjk/
 
+    - xform/^(.+)ong([dfjk]?)$/$1ung$2/
+
     - xform/^yi(.*?)([dfjk]?)$/i$1$2/
     - xform/^y([^u].*?)([dfjk]?)$/i$1$2/
     - xform/^yu(.*?)([dfjk]?)$/y$1$2/
@@ -337,7 +339,6 @@ speller:
     - xform/^([nl])[üv]e([dfjk]?)$/$1ue$2/
 
     - xform/^n(g?)([dfjk]?)$/en$1$2/
-    - xform/^(.+)ong([dfjk]?)$/$1ung$2/
     - xform/^(.+)ng([dfjk]?)$/$1g$2/
 
     - xform/^(.+)an([dfjk]?)$/$1w$2/
