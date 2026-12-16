@@ -292,16 +292,79 @@ speller:
   initials: zyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA1234567890
   delimiter: " '"  # 第一位<空格>是拼音之间的分隔符；第二位<'>表示可以手动输入单引号来分割拼音。
   algebra:
-    - erase/^m[dfjkv]?$/    
-    - erase/^hm[dfjkv]?$/    
+    - erase/^m$/
+    - erase/^ḿ$/
+    - erase/^m̀$/
+    - erase/^hm$/
 
-    - derive/^([bpf])ei([dfjkv]?)$/$1e$2/
+    - xform/^(.*)ā(.*)$/$1a$2①/
+    - xform/^(.*)á(.*)$/$1a$2②/
+    - xform/^(.*)ǎ(.*)$/$1a$2③/
+    - xform/^(.*)à(.*)$/$1a$2④/
+    - xform/^(.*)ō(.*)$/$1o$2①/
+    - xform/^(.*)ó(.*)$/$1o$2②/
+    - xform/^(.*)ǒ(.*)$/$1o$2③/
+    - xform/^(.*)ò(.*)$/$1o$2④/
+    - xform/^(.*)ē(.*)$/$1e$2①/
+    - xform/^(.*)é(.*)$/$1e$2②/
+    - xform/^(.*)ě(.*)$/$1e$2③/
+    - xform/^(.*)è(.*)$/$1e$2④/
+    - xform/^(.*)ī(.*)$/$1i$2①/
+    - xform/^(.*)í(.*)$/$1i$2②/
+    - xform/^(.*)ǐ(.*)$/$1i$2③/
+    - xform/^(.*)ì(.*)$/$1i$2④/
+    - xform/^(.*)ū(.*)$/$1u$2①/
+    - xform/^(.*)ú(.*)$/$1u$2②/
+    - xform/^(.*)ǔ(.*)$/$1u$2③/
+    - xform/^(.*)ù(.*)$/$1u$2④/
+    - xform/^(.*)ǖ(.*)$/$1ü$2①/
+    - xform/^(.*)ǘ(.*)$/$1ü$2②/
+    - xform/^(.*)ǚ(.*)$/$1ü$2③/
+    - xform/^(.*)ǜ(.*)$/$1ü$2④/
+    - xform/^(.*)ń(.*)$/$1n$2②/
+    - xform/^(.*)ň(.*)$/$1n$2③/
+    - xform/^(.*)ǹ(.*)$/$1n$2④/
+    - xlit/①②③④/dfjk/
 
-    - derive/^an([dfjkv]?)$/w$1/
-    - derive/^([bpmf])g([dfjkv]?)$/$1ug$2/
-    - derive/^([dtnlgkhjqxzcsr]|zh|ch|sh)g([dfjkv]?)$/$1n$2/
-    - derive/ig([dfjkv]?)$/in$1/
+    - xform/^yi(.*?)([dfjk]?)$/i$1$2/
+    - xform/^y([^u].*?)([dfjk]?)$/i$1$2/
+    - xform/^yu(.*?)([dfjk]?)$/y$1$2/
+    - xform/^wu([dfjk]?)$/u$1/
+    - xform/^w(.+?)([dfjk]?)$/u$1$2/
 
-    - abbrev/^([a-z]).+?([dfjkv]?)$/$1$2/
-    - abbrev/^([zcs]h).+?([dfjkv]?)$/$1$2/
-    - derive/^([a-z]{2,})[dfjkv]$/$1/
+    - xform/^([jqx])u([dfjk]?)$/$1y$2/
+    - xform/^([nl])[üv]([dfjk]?)$/$1y$2/
+    - xform/^([nl])[üv]e([dfjk]?)$/$1ue$2/
+
+    - xform/^n(g?)([dfjk]?)$/en$1$2/
+    - xform/^(.+)ong([dfjk]?)$/$1ung$2/
+    - xform/^(.+)ng([dfjk]?)$/$1g$2/
+
+    - xform/^(.+)an([dfjk]?)$/$1w$2/
+    - xform/^(.+)ag([dfjk]?)$/$1v$2/
+    - xform/^(.+)e([ng])([dfjk]?)$/$1$2/
+
+    - xform/^(.+)iu([dfjk]?)$/$1iou$2/
+    - xform/^(.+)ui([dfjk]?)$/$1uei$2/
+
+    - xform/^(.*)uo([dfjk]?)$/$1o$2/
+    - xform/^(.*)iao([dfjk]?)$/$1io$2/
+    - xform/^(.*)iou([dfjk]?)$/$1iu$2/
+    - xform/^(.*)uai([dfjk]?)$/$1ui$2/
+    - xform/^(.*)uei([dfjk]?)$/$1ue$2/
+
+    - xform/^(.*)ao([dfjk]?)$/$1au$2/
+    - xform/^(.*)ou([dfjk]?)$/$1eu$2/
+
+    - xform/^([jqx])i(.+?)([dfjk]?)$/$1$2$3/
+
+    - derive/^([bpf])ei([dfjk]?)$/$1e$2/
+    - derive/^an([dfjk]?)$/w$1/
+
+    - derive/^([bpmf])g([dfjk]?)$/$1ug$2/
+    - derive/^([dtnlgkhjqxzcsr]|zh|ch|sh)g([dfjk]?)$/$1n$2/
+    - derive/^(.*)ig([dfjk]?)$/in$1/
+
+    - abbrev/^([a-z]).+?([dfjk]?)$/$1$2/
+    - abbrev/^([zcs]h).+?([dfjk]?)$/$1$2/
+    - derive/^([a-z]{2,})[dfjk]$/$1/
