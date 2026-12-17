@@ -357,7 +357,7 @@ speller:
     - xform/^(.*)ao([dfjk]?)$/$1au$2/
     - xform/^(.*)ou([dfjk]?)$/$1eu$2/
 
-    - xform/^([jqx])i(.+?)([dfjk]?)$/$1$2$3/
+    - xform/^([jqx])i([^dfjk]+)([dfjk]?)$/$1$2$3/
 
     - derive/^([bpf])ei([dfjk]?)$/$1e$2/
     - derive/^an([dfjk]?)$/w$1/
