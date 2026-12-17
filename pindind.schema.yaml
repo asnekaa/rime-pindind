@@ -343,7 +343,7 @@ speller:
 
     - xform/^(.+)an([dfjk]?)$/$1w$2/
     - xform/^(.+)ag([dfjk]?)$/$1v$2/
-    - xform/^(.+)e([ng])([dfjk]?)$/$1$2/
+    - xform/^(.+)e([ng])([dfjk]?)$/$1$2$3/
 
     - xform/^(.+)iu([dfjk]?)$/$1iou$2/
     - xform/^(.+)ui([dfjk]?)$/$1uei$2/
