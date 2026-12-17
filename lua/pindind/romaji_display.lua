@@ -188,7 +188,7 @@ function M.format(env, text, candidate_text)
     local groups
     local characters = candidate_text and han_characters(candidate_text)
 
-    if characters and #characters > 1 then
+    if characters then
         local kana = {}
         local valid = true
         for _, token in ipairs(tokens) do
@@ -200,9 +200,17 @@ function M.format(env, text, candidate_text)
         end
 
         if valid then
-            local readings = align_readings(env, characters, table.concat(kana))
-            if readings then
-                groups = group_by_readings(tokens, readings)
+            if #characters == 1 then
+                local parts = {}
+                for _, token in ipairs(tokens) do
+                    parts[#parts + 1] = token.text
+                end
+                groups = { { text = table.concat(parts) } }
+            else
+                local readings = align_readings(env, characters, table.concat(kana))
+                if readings then
+                    groups = group_by_readings(tokens, readings)
+                end
             end
         end
     end
