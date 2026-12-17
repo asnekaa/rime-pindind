@@ -13,6 +13,7 @@ import_tables:
   - dicts/cn/others   # 一些杂项
   - dicts/cn/zi       # 万象字表（包含CJK字库基础区所有具有读音的字，不计多音43324字）
   - dicts/cn/jichu    # 万象基础词库（包含构成可用性的基本单元）
+  - dicts/cn/tone_sandhi  # 上声连读变调词库（由 others/gen_tone_sandhi.py 生成，按实际发音输入）
 
   # 建议把扩展词库放到下面，有重复词条时，最上面的权重生效
   # - mydict1           # 挂载配置目录下的 mydict1.dict.yaml 词库文件
