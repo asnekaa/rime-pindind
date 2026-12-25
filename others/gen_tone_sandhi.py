@@ -2,7 +2,15 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "dicts", "cn", "jichu.dict.yaml")
+SRCS = [
+    os.path.join(ROOT, "dicts", "cn", name)
+    for name in (
+        "jichu.dict.yaml",
+        "duoyin.dict.yaml",
+        "cuoyin.dict.yaml",
+        "diming.dict.yaml",
+    )
+]
 DST = os.path.join(ROOT, "dicts", "cn", "tone_sandhi.dict.yaml")
 
 TONE1 = "āēīōūǖ"
@@ -73,42 +81,44 @@ def sandhi_variants(syllables):
 
 
 def main():
-    if not os.path.isfile(SRC):
-        sys.exit("找不到源词库: %s" % SRC)
+    for src in SRCS:
+        if not os.path.isfile(src):
+            sys.exit("找不到源词库: %s" % src)
 
     lines = []
     count_words = 0
     count_variants = 0
     seen = set()
 
-    with open(SRC, encoding="utf-8") as f:
-        for raw in f:
-            line = raw.rstrip("\n")
-            if not line or line.startswith("#"):
-                continue
-            parts = line.split("\t")
-            if len(parts) < 2:
-                continue
-
-            word = parts[0]
-            syllables = parts[1].split(" ")
-            weight = parts[2] if len(parts) > 2 else ""
-
-            variants = sandhi_variants(syllables)
-            if not variants:
-                continue
-
-            count_words += 1
-            for code in variants:
-                key = (word, code)
-                if key in seen:
+    for src in SRCS:
+        with open(src, encoding="utf-8") as f:
+            for raw in f:
+                line = raw.rstrip("\n")
+                if not line or line.startswith("#"):
                     continue
-                seen.add(key)
-                if weight:
-                    lines.append("%s\t%s\t%s" % (word, code, weight))
-                else:
-                    lines.append("%s\t%s" % (word, code))
-                count_variants += 1
+                parts = line.split("\t")
+                if len(parts) < 2:
+                    continue
+
+                word = parts[0]
+                syllables = parts[1].split(" ")
+                weight = parts[2] if len(parts) > 2 else ""
+
+                variants = sandhi_variants(syllables)
+                if not variants:
+                    continue
+
+                count_words += 1
+                for code in variants:
+                    key = (word, code)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    if weight:
+                        lines.append("%s\t%s\t%s" % (word, code, weight))
+                    else:
+                        lines.append("%s\t%s" % (word, code))
+                    count_variants += 1
 
     header = [
         "---",
@@ -123,7 +133,7 @@ def main():
     with open(DST, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(header + lines) + "\n")
 
-    print("源词库: %s" % SRC)
+    print("源词库: %s" % ", ".join(SRCS))
     print("输出:   %s" % DST)
     print("涉及词条: %d，生成变调条目: %d" % (count_words, count_variants))
 

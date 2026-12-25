@@ -5,7 +5,6 @@
 #
 # https://github.com/iDvel/rime-ice
 # ------- 中英混输词库 for 全拼 -------
-# 由 others/cn_en.txt 自动生成
 #
 # 此行之后不能写注释
 X光	Xguv

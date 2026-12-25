@@ -31,7 +31,7 @@
 的话	dh
 的时候	dsh
 了	l
-咯	ll
+咯	lo
 
 零	0
 
@@ -142,6 +142,7 @@
 到	dau
 都用	deuy
 都能	deun
+都行	deux
 都是	deus
 但是	ds
 但	dw
@@ -177,6 +178,7 @@
 怎	zn
 怎样	zi
 怎么	zm
+怎么用	zmy
 怎么写	zmxe
 这	zh
 这样	zhi
@@ -232,6 +234,7 @@
 还有用	hfiuy
 还没	hfm
 还能	hfn
+还好	hfhj
 还会	hfh
 还在	hfz
 还是	hfs
@@ -250,6 +253,7 @@
 候选项	hxx
 很	hn
 很想	hnxj
+坏了	huil
 回	hue
 回听	huet
 会	h
@@ -293,6 +297,7 @@
 显示	xs
 现在	xz
 想	xj
+想用	xjy
 想像	xjxk
 想象	xjxv
 想在	xjz
@@ -341,7 +346,6 @@
 是吗	sm
 是什么	ssm
 事	shi
-试试	ssl
 视频	sp
 啥意思	shais
 删了	shwl
