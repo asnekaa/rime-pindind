@@ -191,6 +191,14 @@ kagiroi:
     enable: false
 
 
+# 日文候选的罗马字显示切分：
+# 外层按文节，中层按学校文法单词，内层在一个单词内部切分
+japanese_display:
+  word_delimiter: "･"
+  inner_delimiter: "'"
+  bunsetsu_delimiter: " "
+
+
 # 次翻译器，英文
 melt_eng:
   dictionary: melt_eng     # 挂载词库 melt_eng.dict.yaml

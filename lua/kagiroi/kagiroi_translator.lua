@@ -5,6 +5,7 @@
 -- author: kuroame
 local kagiroi = require("kagiroi/kagiroi")
 local romaji_translator = require("pindind/romaji_translator")
+local display = require("pindind/romaji_display")
 
 local Top = {}
 local viterbi = require("kagiroi/kagiroi_viterbi")
@@ -32,6 +33,25 @@ local function lex2cand(seg, lex, env, comment)
     local new_cand = Phrase(env.mem, "kagiroi_lex", start, _end, new_entry):toCandidate()
     local candidate = ShadowCandidate(new_cand, "kagiroi", lex.candidate, comment or "")
     candidate.quality = env.initial_quality
+
+    if env.romaji_input and env.romaji_source and start ~= nil and _end ~= nil then
+        local romaji = env.romaji_source:sub(start + 1, _end)
+        if romaji ~= "" then
+            local words = lex.words
+            if not words then
+                words = {
+                    {
+                        surface = lex.surface,
+                        candidate = lex.candidate,
+                        bunsetsu_start = true,
+                    }
+                }
+            end
+            local target = candidate:get_genuine() or candidate
+            target.preedit = display.format(env, romaji, candidate.text, words)
+        end
+    end
+
     return candidate
 end
 
@@ -49,6 +69,9 @@ end
 
 function Top.init(env)
     romaji_translator.init(env)
+    if env.romaji_input then
+        display.init(env)
+    end
 
     env.kanji_xlator = kagiroi.Thunk(function()
             return Component.Translator(env.engine, Schema('kagiroi_kanji'), "translator", "script_translator")
@@ -230,18 +253,31 @@ function Top.gikun(input, seg, env)
 end
 
 function Top.katakana(input, trimmed, seg, is_half_width, env)
+    local function display_preedit(candidate_text, katakana_str)
+        if env.romaji_input then
+            return display.format(env, input, candidate_text, {
+                {
+                    surface = trimmed,
+                    candidate = candidate_text,
+                    bunsetsu_start = true,
+                }
+            })
+        end
+        return katakana_str
+    end
+
     if is_half_width then
         local katakana_halfwidth_str_trimmed = env.hira2kata_halfwidth_opencc():convert(trimmed)
         local katakana_halfwidth_str = env.hira2kata_halfwidth_opencc():convert(input)
         local katakana_halfwidth_cand = Candidate("kagiroi", seg.start, seg._end, katakana_halfwidth_str_trimmed, "")
-        katakana_halfwidth_cand.preedit = katakana_halfwidth_str
+        katakana_halfwidth_cand.preedit = display_preedit(katakana_halfwidth_str_trimmed, katakana_halfwidth_str)
         katakana_halfwidth_cand.quality = env.initial_quality
         return katakana_halfwidth_cand
     else
         local katakana_str_trimmed = env.hira2kata_opencc():convert(trimmed)
         local katakana_str = env.hira2kata_opencc():convert(input)
         local katakana_cand = Candidate("kagiroi", seg.start, seg._end, katakana_str_trimmed, "")
-        katakana_cand.preedit = katakana_str
+        katakana_cand.preedit = display_preedit(katakana_str_trimmed, katakana_str)
         katakana_cand.quality = env.initial_quality
         return katakana_cand
     end

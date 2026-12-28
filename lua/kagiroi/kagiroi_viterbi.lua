@@ -62,7 +62,9 @@ end
 -- @param lex table
 -- @return Node
 function Node:new_from_lex(lex)
-    return Node:new(lex.left_id, lex.right_id, lex.cost, lex.surface, lex.candidate, "lex")
+    local node = Node:new(lex.left_id, lex.right_id, lex.cost, lex.surface, lex.candidate, "lex")
+    node.source = lex.source
+    return node
 end
 
 -- ----------------------------
@@ -332,6 +334,553 @@ function Module:_build_lattice()
     end
 end
 
+-- 读取 kagiroi_id.def，得到每个连接 ID 的词性字段
+local function load_pos_by_id()
+    local result = {}
+    local path
+
+    if rime_api and rime_api.get_user_data_dir then
+        path = rime_api.get_user_data_dir() .. "/lua/kagiroi/dic/kagiroi_id.def"
+    end
+
+    local file = path and io.open(path, "r")
+    if not file and debug and debug.getinfo then
+        local source = debug.getinfo(1, "S").source
+        local dir = source and source:match("^@(.*)[/\\]")
+        if dir then
+            file = io.open(dir .. "/dic/kagiroi_id.def", "r")
+        end
+    end
+
+    if not file then
+        return result
+    end
+
+    for line in file:lines() do
+        local id, pos = line:match("^(%d+) (.+)$")
+        if id then
+            local fields = {}
+            for field in (pos .. ","):gmatch("([^,]*),") do
+                fields[#fields + 1] = field
+            end
+            result[tonumber(id)] = fields
+        end
+    end
+
+    file:close()
+    return result
+end
+
+local pos_by_id = load_pos_by_id()
+
+local function pos_major(id)
+    local pos = pos_by_id[id]
+    return pos and pos[1]
+end
+
+local function pos_sub(id)
+    local pos = pos_by_id[id]
+    return pos and pos[2]
+end
+
+local function pos_sub2(id)
+    local pos = pos_by_id[id]
+    return pos and pos[3]
+end
+
+local function is_phrase_part_id(id)
+    local major = pos_major(id)
+    return major == "助詞" or major == "助動詞"
+end
+
+local function is_prefix_id(id)
+    return pos_major(id) == "接頭詞"
+end
+
+local function is_suffix_id(id)
+    return pos_major(id) == "名詞" and pos_sub(id) == "接尾"
+end
+
+local function is_counter_id(id)
+    return pos_major(id) == "名詞" and pos_sub(id) == "接尾" and pos_sub2(id) == "助数詞"
+end
+
+local function is_number_id(id)
+    return pos_major(id) == "名詞" and pos_sub(id) == "数"
+end
+
+local function is_sahen_noun_id(id)
+    return pos_major(id) == "名詞" and pos_sub(id) == "サ変接続"
+end
+
+local function is_sahen_verb_id(id)
+    local pos = pos_by_id[id]
+    return pos and pos[1] == "動詞" and pos[5] == "サ変・スル"
+end
+
+local function is_auxiliary_id(id)
+    return pos_major(id) == "助動詞"
+end
+
+local function is_na_adj_stem_id(id)
+    return pos_major(id) == "名詞" and pos_sub(id) == "形容動詞語幹"
+end
+
+local function is_verb_id(id)
+    return pos_major(id) == "動詞" and pos_sub(id) == "自立"
+end
+
+local function is_non_independent_adjective_id(id)
+    return pos_major(id) == "形容詞" and pos_sub(id) == "非自立"
+end
+
+local function is_lexicalized_id(id)
+    local major = pos_major(id)
+    return major == "接続詞" or major == "感動詞"
+end
+
+local function is_adverbial_particle_id(id)
+    return pos_major(id) == "助詞" and pos_sub(id) == "副詞化"
+end
+
+local function is_renyou_verb_id(id)
+    local pos = pos_by_id[id]
+    return pos and pos[1] == "動詞" and pos[2] == "自立" and pos[6] == "連用形"
+end
+
+local function is_any_verb_id(id)
+    local major, sub = pos_major(id), pos_sub(id)
+    return major == "動詞" and (sub == "自立" or sub == "非自立")
+end
+
+local function utf8_chars(text)
+    local chars = {}
+    for _, code in utf8.codes(text) do
+        chars[#chars + 1] = utf8.char(code)
+    end
+    return chars
+end
+
+local function concat_chars(chars, first, last)
+    local parts = {}
+    for index = first, last do
+        parts[#parts + 1] = chars[index]
+    end
+    return table.concat(parts)
+end
+
+-- 有些词节点其实是多个词粘成的：
+--   1. 用户词典按整句记忆的条目；
+--   2. mozc 词库中以助词/助动词结尾的复合词条（如 朝だ）。
+-- 在已有 lattice 中找一条读音、表记都一致的多词路径，仅用于恢复显示时的分词。
+local ID_MISMATCH_PENALTY = 10000000
+
+function Module:_resegment(target)
+    local start_pos, end_pos = target.start, target._end
+    -- best[pos][len]: 到 pos 为止、拼出 target.candidate 前 len 字节的最优路径
+    local best = {}
+
+    for end_index = start_pos, end_pos do
+        best[end_index] = {}
+        for _, node in ipairs(self.lattice[end_index] or {}) do
+            if node.start >= start_pos
+                and not (node.start == start_pos and end_index == end_pos) then
+                local function relax(len, cost, prev)
+                    local new_len = len + #node.candidate
+                    if target.candidate:sub(len + 1, new_len) ~= node.candidate then
+                        return
+                    end
+                    if end_index == end_pos and node.right_id ~= target.right_id then
+                        cost = cost + ID_MISMATCH_PENALTY
+                    end
+                    local old = best[end_index][new_len]
+                    if cost < math.huge and (not old or cost < old.cost) then
+                        best[end_index][new_len] = { node = node, cost = cost, prev = prev }
+                    end
+                end
+
+                if node.start == start_pos then
+                    local penalty = node.left_id ~= target.left_id and ID_MISMATCH_PENALTY or 0
+                    relax(0, node.wcost + penalty)
+                else
+                    for len, item in pairs(best[node.start - 1] or {}) do
+                        relax(len, item.cost + node.wcost
+                            + self:_get_matrix_cost(item.node.right_id, node.left_id), item)
+                    end
+                end
+            end
+        end
+    end
+
+    local current = best[end_pos] and best[end_pos][#target.candidate]
+    if not current then
+        return nil
+    end
+
+    local nodes = {}
+    while current do
+        table.insert(nodes, 1, current.node)
+        current = current.prev
+    end
+    return nodes
+end
+
+function Module:_find_base_lex(surface, candidate)
+    for lex in self:_lookup(surface) do
+        if lex.source == nil and lex.candidate == candidate then
+            return lex
+        end
+    end
+    return nil
+end
+
+function Module:_has_base_entry(surface, candidate)
+    return self:_find_base_lex(surface, candidate) ~= nil
+end
+
+function Module:_has_lex(surface, candidate)
+    for lex in self:_lookup(surface) do
+        if lex.candidate == candidate then
+            return true
+        end
+    end
+    return false
+end
+
+function Module:_has_number_lex(surface, candidate)
+    for lex in self:_lookup(surface) do
+        if lex.candidate == candidate
+            and (is_number_id(lex.left_id) or is_number_id(lex.right_id)) then
+            return true
+        end
+    end
+    return false
+end
+
+-- 递归地把粘在一起的节点拆开，结果追加到 out
+function Module:_expand_node(node, out)
+    if node._expanded then
+        for _, part in ipairs(node._expanded) do
+            out[#out + 1] = part
+        end
+        return
+    end
+
+    local result
+    if node.start and node._end and node.start < node._end then
+        local parts
+        if node.source == "user"
+            and not self:_has_base_entry(node.surface, node.candidate) then
+            parts = self:_resegment(node)
+        elseif node.left_id ~= node.right_id then
+            local candidate_parts = self:_resegment(node)
+            if candidate_parts then
+                for _, part in ipairs(candidate_parts) do
+                    if is_phrase_part_id(part.left_id) or is_phrase_part_id(part.right_id) then
+                        parts = candidate_parts
+                        break
+                    end
+                end
+            end
+        end
+
+        if parts then
+            result = {}
+            for _, part in ipairs(parts) do
+                self:_expand_node(part, result)
+            end
+        end
+    end
+
+    if not result then
+        result = { node }
+    end
+    node._expanded = result
+    for _, part in ipairs(result) do
+        out[#out + 1] = part
+    end
+end
+
+local function has_kanji(text)
+    for _, code in utf8.codes(text or "") do
+        if (code >= 0x3400 and code <= 0x9FFF) or code == 0x3005
+            or (code >= 0xF900 and code <= 0xFAFF) or (code >= 0x20000 and code <= 0x323AF) then
+            return true
+        end
+    end
+    return false
+end
+
+-- 纯假名的单字词条很多，词缀切分需要额外限制，避免 こころ、さくら 被拆开
+local function ok_prefix(prefix)
+    return has_kanji(prefix) or prefix == "お" or prefix == "ご"
+end
+
+-- 单个假名的接尾辞容易和送假名混淆（如 読み），只放行 ら、さ
+local function ok_suffix(stem, suffix)
+    if has_kanji(suffix) then
+        return true
+    end
+    if utf8.len(suffix) == 1 then
+        return has_kanji(stem) and (suffix == "ら" or suffix == "さ")
+    end
+    return has_kanji(stem) or utf8.len(stem) >= 2
+end
+
+-- 叠词（如 人々）
+function Module:_reduplication_parts(node)
+    local candidate_chars = utf8_chars(node.candidate or "")
+    if #candidate_chars ~= 2 or candidate_chars[2] ~= "々" then
+        return nil
+    end
+
+    local surface_chars = utf8_chars(node.surface or "")
+    if #surface_chars < 2 or #surface_chars % 2 ~= 0 then
+        return nil
+    end
+
+    local half = #surface_chars / 2
+    return {
+        {
+            surface = concat_chars(surface_chars, 1, half),
+            candidate = candidate_chars[1],
+        },
+        {
+            surface = concat_chars(surface_chars, half + 1, #surface_chars),
+            candidate = candidate_chars[1],
+        },
+    }
+end
+
+-- 接头辞 / 接尾辞（含助数词）的词内切分
+function Module:_affix_parts(node)
+    local surface = node.surface or ""
+    local candidate = node.candidate or ""
+    local prefix_parts = {}
+    local suffix_parts = {}
+
+    while true do
+        local surface_chars = utf8_chars(surface)
+        if #surface_chars < 2 then
+            break
+        end
+
+        local matched
+        for index = #surface_chars - 1, 1, -1 do
+            local prefix_surface = concat_chars(surface_chars, 1, index)
+            for lex in self:_lookup(prefix_surface) do
+                if (is_prefix_id(lex.left_id) or is_prefix_id(lex.right_id))
+                    and #lex.candidate > 0
+                    and ok_prefix(lex.candidate)
+                    and candidate:sub(1, #lex.candidate) == lex.candidate then
+                    local rest_candidate = candidate:sub(#lex.candidate + 1)
+                    local rest_surface = concat_chars(surface_chars, index + 1, #surface_chars)
+                    if rest_candidate ~= "" and rest_surface ~= ""
+                        and self:_has_lex(rest_surface, rest_candidate) then
+                        matched = {
+                            surface = prefix_surface,
+                            candidate = lex.candidate,
+                            rest_surface = rest_surface,
+                            rest_candidate = rest_candidate,
+                        }
+                        break
+                    end
+                end
+            end
+            if matched then
+                break
+            end
+        end
+
+        if not matched then
+            break
+        end
+
+        prefix_parts[#prefix_parts + 1] = {
+            surface = matched.surface,
+            candidate = matched.candidate,
+        }
+        surface = matched.rest_surface
+        candidate = matched.rest_candidate
+    end
+
+    while true do
+        local surface_chars = utf8_chars(surface)
+        if #surface_chars < 2 then
+            break
+        end
+
+        local matched
+        for index = 1, #surface_chars - 1 do
+            local suffix_surface = concat_chars(surface_chars, index + 1, #surface_chars)
+            for lex in self:_lookup(suffix_surface) do
+                if (is_suffix_id(lex.left_id) or is_suffix_id(lex.right_id))
+                    and #lex.candidate > 0
+                    and candidate:sub(-#lex.candidate) == lex.candidate then
+                    local rest_candidate = candidate:sub(1, #candidate - #lex.candidate)
+                    local rest_surface = concat_chars(surface_chars, 1, index)
+                    if rest_candidate ~= "" and rest_surface ~= ""
+                        and ok_suffix(rest_candidate, lex.candidate) then
+                        local counter = is_counter_id(lex.left_id) or is_counter_id(lex.right_id)
+                        if not counter
+                            or self:_has_number_lex(rest_surface, rest_candidate) then
+                            matched = {
+                                surface = suffix_surface,
+                                candidate = lex.candidate,
+                                rest_surface = rest_surface,
+                                rest_candidate = rest_candidate,
+                            }
+                            break
+                        end
+                    end
+                end
+            end
+            if matched then
+                break
+            end
+        end
+
+        if not matched then
+            break
+        end
+
+        suffix_parts[#suffix_parts + 1] = {
+            surface = matched.surface,
+            candidate = matched.candidate,
+        }
+        surface = matched.rest_surface
+        candidate = matched.rest_candidate
+    end
+
+    if #prefix_parts == 0 and #suffix_parts == 0 then
+        return nil
+    end
+
+    local parts = {}
+    for _, part in ipairs(prefix_parts) do
+        parts[#parts + 1] = part
+    end
+    if surface ~= "" then
+        parts[#parts + 1] = { surface = surface, candidate = candidate }
+    end
+    for index = #suffix_parts, 1, -1 do
+        parts[#parts + 1] = suffix_parts[index]
+    end
+    if #parts <= 1 then
+        return nil
+    end
+
+    return parts
+end
+
+-- 子路径里的切点只有符合词内构成规则才保留
+function Module:_keep_cut(nodes, index)
+    local a, b = nodes[index], nodes[index + 1]
+    if is_prefix_id(a.right_id) and ok_prefix(a.candidate) then
+        return true
+    end
+    if is_suffix_id(b.left_id) and ok_suffix(a.candidate, b.candidate) then
+        return not is_counter_id(b.left_id) or is_number_id(a.right_id)
+    end
+    if is_sahen_noun_id(a.right_id) and is_sahen_verb_id(b.left_id) then
+        return true
+    end
+    if is_na_adj_stem_id(a.right_id)
+        and (is_auxiliary_id(b.left_id) or is_adverbial_particle_id(b.left_id)) then
+        return true
+    end
+    -- 复合动词、复合形容词
+    if is_renyou_verb_id(a.right_id) and has_kanji(a.candidate) and utf8.len(b.candidate) >= 2
+        and (is_non_independent_adjective_id(b.left_id) or is_any_verb_id(b.left_id)) then
+        return true
+    end
+    -- 复合名词：两边都有汉字，或“汉字 の 汉字”
+    if has_kanji(a.candidate) and has_kanji(b.candidate) then
+        return true
+    end
+    if b.candidate == "の" and nodes[index + 2] then
+        return has_kanji(a.candidate) and has_kanji(nodes[index + 2].candidate)
+    end
+    if a.candidate == "の" and nodes[index - 1] then
+        return has_kanji(nodes[index - 1].candidate) and has_kanji(b.candidate)
+    end
+    return false
+end
+
+-- 把不该切开的相邻节点合并回去
+function Module:_filter_cuts(nodes)
+    local groups = {}
+    local first = 1
+    for index = 1, #nodes do
+        if index == #nodes or self:_keep_cut(nodes, index) then
+            if index == first then
+                groups[#groups + 1] = nodes[first]
+            else
+                local surface, candidate = "", ""
+                for i = first, index do
+                    surface = surface .. nodes[i].surface
+                    candidate = candidate .. nodes[i].candidate
+                end
+                groups[#groups + 1] = {
+                    surface = surface,
+                    candidate = candidate,
+                    left_id = nodes[first].left_id,
+                    right_id = nodes[index].right_id,
+                    start = nodes[first].start,
+                    _end = nodes[index]._end,
+                }
+            end
+            first = index + 1
+        end
+    end
+    return groups
+end
+
+-- 只在一个学校文法单词内部切分
+function Module:_inner_split_node(node)
+    if node._inner_parts then
+        return node._inner_parts
+    end
+
+    local result
+    if is_lexicalized_id(node.left_id) or is_lexicalized_id(node.right_id) then
+        result = { node }
+    else
+        local parts = self:_reduplication_parts(node)
+        if parts then
+            result = parts
+        end
+
+        if not result then
+            local subnodes = self:_resegment(node)
+            if subnodes then
+                local groups = self:_filter_cuts(subnodes)
+                if #groups < 2 then
+                    groups = {}
+                end
+                local split = {}
+                for _, subnode in ipairs(groups) do
+                    local subparts = self:_inner_split_node(subnode)
+                    for _, part in ipairs(subparts) do
+                        split[#split + 1] = part
+                    end
+                end
+                if #split > 1 then
+                    result = split
+                end
+            end
+        end
+
+        if not result then
+            parts = self:_affix_parts(node)
+            result = parts or { node }
+        end
+    end
+
+    node._inner_parts = result
+    return result
+end
+
 -- materialize the deviation as table of lex and cost
 function Module:_materialize(deviation)
     if deviation._materialized then
@@ -377,6 +926,83 @@ function Module:_materialize(deviation)
     return deviation._materialized
 end
 
+function Module:_can_merge(previous, current)
+    local a = previous.components[#previous.components]
+    local b = current.components[1]
+    if not a or not b then
+        return false
+    end
+
+    if is_prefix_id(a.left_id) or is_prefix_id(a.right_id) then
+        return true
+    end
+
+    if is_suffix_id(b.left_id) or is_suffix_id(b.right_id) then
+        local counter = is_counter_id(b.left_id) or is_counter_id(b.right_id)
+        if not counter then
+            return true
+        end
+        return is_number_id(a.left_id) or is_number_id(a.right_id)
+    end
+
+    if is_sahen_noun_id(a.right_id) and is_sahen_verb_id(b.left_id) then
+        return true
+    end
+    if is_na_adj_stem_id(a.right_id)
+        and (is_auxiliary_id(b.left_id) or is_adverbial_particle_id(b.left_id)) then
+        return true
+    end
+    if is_verb_id(a.right_id) and is_non_independent_adjective_id(b.left_id) then
+        return true
+    end
+    if is_renyou_verb_id(a.right_id) and is_any_verb_id(b.left_id) then
+        return true
+    end
+
+    return false
+end
+
+function Module:_merge_words(previous, current)
+    local components = {}
+    for _, node in ipairs(previous.components) do
+        components[#components + 1] = node
+    end
+    for _, node in ipairs(current.components) do
+        components[#components + 1] = node
+    end
+
+    return {
+        components = components,
+        surface = previous.surface .. current.surface,
+        candidate = previous.candidate .. current.candidate,
+        left_id = previous.left_id,
+        right_id = current.right_id,
+    }
+end
+
+function Module:_build_words(nodes)
+    local words = {}
+
+    for _, node in ipairs(nodes) do
+        local word = {
+            components = { node },
+            surface = node.surface,
+            candidate = node.candidate,
+            left_id = node.left_id,
+            right_id = node.right_id,
+        }
+
+        while #words > 0 and self:_can_merge(words[#words], word) do
+            local previous = table.remove(words)
+            word = self:_merge_words(previous, word)
+        end
+
+        words[#words + 1] = word
+    end
+
+    return words
+end
+
 -- assemble the lex and cost
 function Module:_assemble(materialized)
     local lex_table = materialized.lex_table
@@ -387,10 +1013,59 @@ function Module:_assemble(materialized)
         surface = node.surface .. surface
     end
 
+    local word_nodes = {}
+    -- lex_table is stored in reverse order with eos at index 1
+    for i = #lex_table, 2, -1 do
+        self:_expand_node(lex_table[i], word_nodes)
+    end
+
+    local words = self:_build_words(word_nodes)
+    for _, word in ipairs(words) do
+        local parts = {}
+        if #word.components > 1 then
+            for _, component in ipairs(word.components) do
+                local subparts = self:_inner_split_node(component)
+                for _, part in ipairs(subparts) do
+                    parts[#parts + 1] = part
+                end
+            end
+        else
+            parts = self:_inner_split_node(word.components[1])
+        end
+        if #parts > 1 then
+            word.parts = parts
+        end
+    end
+
+    local word_entries = {}
+    for _, word in ipairs(words) do
+        local entry = {
+            surface = word.surface,
+            candidate = word.candidate,
+            left_id = word.left_id,
+            right_id = word.right_id,
+            parts = word.parts,
+        }
+        if #word_entries == 0 then
+            entry.bunsetsu_start = true
+        else
+            local previous = word_entries[#word_entries]
+            entry.bunsetsu_start = segmentor.is_boundary_internal(previous.right_id, entry.left_id)
+            -- 学校文法中，て／で 后的补助动词另起一个文节
+            if pos_sub(previous.right_id) == "接続助詞"
+                and (previous.candidate == "て" or previous.candidate == "で")
+                and pos_major(entry.left_id) == "動詞" and pos_sub(entry.left_id) == "非自立" then
+                entry.bunsetsu_start = true
+            end
+        end
+        word_entries[#word_entries + 1] = entry
+    end
+
     local assem = {
         surface = surface,
         candidate = candidate,
         cost = materialized.cost,
+        words = word_entries,
         left_id = lex_table[#lex_table].left_id,
         right_id = lex_table[2].right_id -- eos is at 1
     }
@@ -743,6 +1418,7 @@ function Module.new(env)
                         left_id = tonumber(left_id),
                         right_id = tonumber(right_id),
                         candidate = candidate,
+                        source = "user",
                         cost = calculate_userdict_cost(surface, entry.commit_count)
                     }
                 else
@@ -751,6 +1427,7 @@ function Module.new(env)
                         left_id = -1,
                         right_id = -1,
                         candidate = entry.text,
+                        source = "user",
                         cost = 50 / (entry.commit_count + 1)
                     }
                 end
