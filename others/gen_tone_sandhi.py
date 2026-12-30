@@ -9,6 +9,8 @@ SRCS = [
         "duoyin.dict.yaml",
         "cuoyin.dict.yaml",
         "diming.dict.yaml",
+        "yiren.dict.yaml",
+        "mingren.dict.yaml",
     )
 ]
 DST = os.path.join(ROOT, "dicts", "cn", "tone_sandhi.dict.yaml")
@@ -91,6 +93,7 @@ def main():
     seen = set()
 
     for src in SRCS:
+        source_header_added = False
         with open(src, encoding="utf-8") as f:
             for raw in f:
                 line = raw.rstrip("\n")
@@ -114,10 +117,16 @@ def main():
                     if key in seen:
                         continue
                     seen.add(key)
+                    if not source_header_added:
+                        if lines:
+                            lines.append("")
+                        lines.append("# %s" % os.path.basename(src))
+                        source_header_added = True
                     if weight:
-                        lines.append("%s\t%s\t%s" % (word, code, weight))
+                        entry = "%s\t%s\t%s" % (word, code, weight)
                     else:
-                        lines.append("%s\t%s" % (word, code))
+                        entry = "%s\t%s" % (word, code)
+                    lines.append(entry)
                     count_variants += 1
 
     header = [

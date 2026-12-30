@@ -16,6 +16,8 @@ import_tables:
   - dicts/cn/duoyin   # 万象兼容词库（包含多音字词组,用于兼容词组的多种读音场景）
   - dicts/cn/cuoyin   # 万象错音错字（包含易读错误易写错误的词条，可供输入和程序进行视觉提示）
   - dicts/cn/diming   # 万象分类词库（收录国内行政区划地区名称）
+  - dicts/cn/yiren    # 万象分类词库（艺人姓名）
+  - dicts/cn/mingren  # 万象分类词库（名人姓名）
   - dicts/cn/tone_sandhi  # 上声连读变调词库（由 others/gen_tone_sandhi.py 生成，按实际发音输入）
 
   # 建议把扩展词库放到下面，有重复词条时，最上面的权重生效

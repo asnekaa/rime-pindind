@@ -166,6 +166,18 @@ pin_cand_filter:
   - hm	后面   # 置顶一个来覆盖 custom_phrase.txt 噷(hm)
 
 
+# 语法模型（librime-octagram）
+# 需要把 wanxiang-lts-zh-hans.gram 放在用户目录根目录
+grammar:
+  language: wanxiang-lts-zh-hans
+  collocation_max_length: 6
+  collocation_min_length: 2
+  collocation_penalty: -14
+  non_collocation_penalty: -6
+  weak_collocation_penalty: -100
+  rear_penalty: -18
+
+
 # 主翻译器，拼音
 translator:
   dictionary: pindind       # 挂载词库 pindind.dict.yaml
@@ -175,6 +187,8 @@ translator:
   always_show_comments: true   # corrector.lua ：Rime 默认在 preedit 等于 comment 时取消显示 comment，这里强制一直显示，供 corrector.lua 做判断用。
   # keep_comments: true        # corrector.lua ：显示拼音注释
   initial_quality: 1.2         # 拼音的权重应该比英文大
+  contextual_suggestions: false # 语法模型：基于上下文调频
+  max_homophones: 8            # 语法模型：同音词最多保留数
   comment_format:              # 标记拼音注释，供 corrector.lua 做判断用
     - xform/^/［/
     - xform/$/］/
